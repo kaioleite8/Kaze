@@ -16,4 +16,4 @@ metadata requests to three concurrently, and reuse six-hour row caches.
 
 Run tests relevant to the change, then test focus and return behavior on a TV.
 Never commit private/, config.local.js, signed packages, account caches or keys.
-Preserve the original license and author notices. See README.txt for deployment.
+Preserve the original license and author notices. See README.md for deployment.

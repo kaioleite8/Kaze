@@ -2,7 +2,7 @@
   "name": "kaze-tizen",
   "version": "1.6.0",
   "private": true,
-  "description": "Kaze: launcher Tizen com fileiras personaliz\u00e1veis, Vetro e Aerial",
+  "description": "Kaze: sua TV, do seu jeito. Launcher Samsung Tizen com fileiras personalizáveis, catálogos do Nuvio, Vetro e Aerial.",
   "license": "MIT",
   "scripts": {
     "build": "python3 scripts/build.py",
