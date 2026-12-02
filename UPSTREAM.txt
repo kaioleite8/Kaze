@@ -1,0 +1,4 @@
+Settle source: https://github.com/SherrySingh03/settle
+Base commit: 4b28eac3d6fb4d2f4e85f23e68cfff40830a3d83
+Kaze runtime snapshot: 1.5.3 tested on Samsung Q60B / Tizen 6.5.
+The inherited application core remains bundled in src/js/app.js. New modules are editable independently; the original modular core is retained in Git history. Internal Settle/Luar/Nimbo names are retained for stored data compatibility.

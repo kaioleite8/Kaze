@@ -1,1 +1,1 @@
-window.SETTLE_BUILD = 'preview (not a packaged build)';
+window.SETTLE_BUILD="2026-11-22 13:17 UTC";

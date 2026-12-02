@@ -1,119 +1,15 @@
-/*
- * Idle screensaver: after a while with no remote input on the home screen, hand off to the Aerial Screensaver app
- * (installed separately). Tizen has no way for a sideloaded app to be the system screensaver, so this is our own
- * idle timer plus tizen.application.launch().
- *
- *   - The app is found in the app list Settle already has (an id or name containing "aerial"), or set in
- *     config.screensaver.appId. Not installed: the feature is off, logged once to the console.
- *   - One one-shot timer, re-armed by any key. It only runs while Settle is on screen, and not during the first
- *     90 s after start (a cold boot reaches the home screen late; nobody should get a screensaver before seeing it).
- *   - Before launching: Settle must be on the home screen with nothing open, and the network must answer (the app
- *     streams from Apple; offline it would only show black). Otherwise the timer starts over.
- *   - Loop guard: back from the screensaver, it needs a key press or 60 s before it can arm again. Back within 5 s
- *     of launching counts as a failed launch, and a launch error too: the feature is off for the rest of the session.
- */
-(function () {
-    'use strict';
-
-    var C = window.LAUNCHER_CONFIG, CFG = C.screensaver || {}, KEY = 'settle.screensaver.v1';
-    var ARM_AFTER = 90000, COOLDOWN = 60000, FAILED_MS = 5000, CDN = 'https://sylvan.apple.com/';
-    var started = Date.now(), lastInput = Date.now(), timer = 0, launchedAt = 0, waitUntil = 0, off = '', logged = false;
-    var log = [], dueAt = 0;
-    function note(t) { log.push(new Date().toTimeString().slice(0, 8) + ' ' + t); if (log.length > 12) log.shift(); }
-    var QUIET = [null, 'dock', 'rail', 'act', 'full', 'home'];          // home-screen states with nothing open
-
-    function timeoutMs() {
-        var v = null;
-        try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) { v = null; }
-        if (typeof v === 'number') return v;                              // chosen in the Control Center
-        return typeof CFG.timeoutMs === 'number' ? CFG.timeoutMs : 120000;
-    }
-    function setTimeoutMs(ms) {
-        try { localStorage.setItem(KEY, JSON.stringify(ms)); } catch (e) { /* silent */ }
-        schedule();
-    }
-
-    // The Aerial app's id, or null. Says so once when the app list is in and there is no such app.
-    function appId() {
-        if (CFG.appId) return CFG.appId;
-        var P = window.Platform, a = P && P.findApp ? P.findApp(/aerial/i) : null;
-        if (!a && !logged && P && P.source && P.source() === 'live') { logged = true; console.info('[screensaver] no Aerial app is installed: the screensaver is off'); }
-        return a ? a.id : null;
-    }
-    function listKnown() { var P = window.Platform; return !!CFG.appId || !!(P && P.source && P.source() !== 'none'); }
-
-    function schedule() {
-        clearTimeout(timer);
-        var ms = timeoutMs();
-        if (off || !ms || document.hidden) return;
-        var at = Math.max(lastInput + ms, started + ARM_AFTER, waitUntil);
-        dueAt = at;
-        timer = setTimeout(fire, Math.max(1000, at - Date.now()));
-    }
-
-    function quiet() { var S = window.Settle && window.Settle.state; return !!S && QUIET.indexOf(S.zone) >= 0; }
-
-    function reach(url) {
-        return new Promise(function (ok) {
-            var t = setTimeout(function () { ok(false); }, 4000);
-            try { fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(function () { clearTimeout(t); ok(true); }, function () { clearTimeout(t); ok(false); }); }
-            catch (e) { clearTimeout(t); ok(false); }
-        });
-    }
-    // Apple's video server first; if it does not answer a plain request, any Apple host proves the network is up.
-    function online() {
-        if (navigator.onLine === false) return Promise.resolve(false);
-        return reach(CDN).then(function (up) { return up || reach('https://www.apple.com/'); });
-    }
-
-    function again() { lastInput = Date.now(); schedule(); }               // start the wait over
-
-    function fire() {
-        if (off || document.hidden) { note('due, but ' + (off ? 'off: ' + off : 'not on screen')); return; }
-        var id = appId();
-        if (!id) { note('due, but no Aerial app found'); if (listKnown() && window.Platform.source() === 'live') return; return again(); }   // no app: off; list not in yet: later
-        if (!quiet()) { note('due, but busy (' + window.Settle.state.zone + '): waiting again'); return again(); }   // something is open: not now
-        note('due: checking the network');
-        online().then(function (up) {
-            if (!up) { note('network did not answer: waiting again'); return again(); }   // offline: the next cycle
-            if (off || document.hidden || !quiet() || Date.now() - lastInput < timeoutMs()) { note('a key or a screen change meanwhile: waiting again'); return schedule(); }
-            note('launching ' + id);
-            launchedAt = Date.now();
-            window.Platform.launch(id, function (e) {
-                launchedAt = 0;
-                off = 'launch failed: ' + ((e && e.name) || 'Error') + ': ' + ((e && e.message) || e);
-                console.error('[screensaver] ' + off + ' (off for this session)');
-            });
-            setTimeout(function () {                                          // accepted, but nothing came up in front of us
-                if (launchedAt && !document.hidden) {
-                    launchedAt = 0;
-                    off = 'the screensaver app did not come up';
-                    console.warn('[screensaver] ' + off + ': off for this session');
-                }
-            }, FAILED_MS);
-        });
-    }
-
-    document.addEventListener('keydown', function () { lastInput = Date.now(); waitUntil = 0; schedule(); }, true);
-    document.addEventListener('visibilitychange', function () {
-        if (document.hidden) { clearTimeout(timer); return; }                 // inside another app: not counting
-        if (launchedAt) {
-            var back = Date.now() - launchedAt;
-            launchedAt = 0;
-            if (back < FAILED_MS) {
-                off = 'the screensaver came straight back after ' + back + ' ms';
-                console.warn('[screensaver] ' + off + ': off for this session');
-                return;
-            }
-            waitUntil = Date.now() + COOLDOWN;                                // a key press, or 60 s, before it can arm again
-        }
-        lastInput = Date.now();
-        schedule();
-    });
-    window.addEventListener('load', schedule);
-
-    window.Screensaver = {
-        setTimeoutMs: setTimeoutMs,
-        status: function () { return { app: appId(), off: off, ms: timeoutMs(), known: listKnown(), dueIn: dueAt && !off ? Math.round((dueAt - Date.now()) / 1000) : null, log: log.slice() }; }
-    };
+/* One inactivity timer, only while the launcher is visible. Native AVPlay stays in Aerial. */
+(function(){'use strict';var KEY='settle.screensaver.v1',app='AerialScr0.AerialScreensaver',last=Date.now(),timer=0,launching=false,pending=null,phase='',lastSession=null,cooldown=0,log=[],interactive=null,positionSignature='',options=[null,'dock','rail','rowhead','act','full','home','extras'];
+ function record(text){log.push(new Date().toLocaleTimeString('pt-BR')+' '+text);if(log.length>10)log.shift();}
+ function timeout(){try{var value=JSON.parse(localStorage.getItem(KEY));if(typeof value==='number'&&[0,120000,300000,600000,1800000].indexOf(value)>=0)return value;}catch(e){}return 300000;}
+ function playing(){var video=document.querySelector('video');return!!(video&&!video.paused&&video.readyState>=2);}
+ function allowed(){return!!window.Settle&&options.indexOf(Settle.state.zone)>=0&&!playing()&&!document.hidden;}
+ function arm(){clearTimeout(timer);var ms=timeout();if(!ms||document.hidden||launching)return;timer=setTimeout(due,Math.max(1000,last+ms-Date.now(),cooldown-Date.now()));}
+ function touch(){last=Date.now();arm();}
+ function snapshot(direct){var state=Settle.state,row=direct||Settle.ui.rowsInfo().filter(function(r){return r.index===state.row;})[0];return{zone:state.zone,di:state.di,row:row&&(row.key||row.row&&row.row.key),index:state.ri,ai:state.ai,ui:window.LuarUI&&LuarUI.suspendForAerial?LuarUI.suspendForAerial():null};}
+ function start(mode){if(launching)return Promise.reject(Error('Aerial já está abrindo'));if(document.hidden)return Promise.reject(Error('O launcher não está em primeiro plano'));if(!window.tizen||!tizen.application)return Promise.resolve({preview:true,mode:mode});pending=mode==='idle'&&Settle.state.zone===null&&interactive?interactive:snapshot();phase=mode;lastSession={mode:mode,at:Date.now(),idleMs:Date.now()-last,position:{zone:pending.zone,di:pending.di,row:pending.row,index:pending.index,panel:pending.ui&&pending.ui.title||''}};launching=true;clearTimeout(timer);record('Abrindo Aerial: '+mode);return new Promise(function(resolve,reject){var guard=setTimeout(function(){if(!document.hidden){launching=false;pending=null;cooldown=Date.now()+60000;last=Date.now();arm();reject(Error('Aerial não assumiu a tela'));}},8000);try{var data=[new tizen.ApplicationControlData('settle.screensaver',['1']),new tizen.ApplicationControlData('launcher.returnApp',['SettleTv01.Settle']),new tizen.ApplicationControlData('launcher.mode',[mode])],control=new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/main',null,null,null,data);tizen.application.launchAppControl(control,app,function(){resolve({launched:true});},function(error){clearTimeout(guard);launching=false;pending=null;cooldown=Date.now()+60000;record('Aerial indisponível; nova tentativa posterior');arm();reject(error);});}catch(error){clearTimeout(guard);launching=false;pending=null;arm();reject(error);}});}
+ function due(){if(!allowed()||navigator.onLine===false){last=Date.now();arm();return;}if(Date.now()-last<timeout()){arm();return;}start('idle').catch(function(){if(window.Settle)Settle.toast('Não foi possível abrir o Aerial agora.');});}
+ function restore(){if(document.hidden)return;launching=false;if(pending){var saved=pending;pending=null;phase='';if(saved.ui&&window.LuarUI)LuarUI.resumeAfterAerial(saved.ui);else if(saved.zone==='rail'||saved.zone==='rowhead'||saved.zone==='act'){var row=Settle.ui.rowsInfo().filter(function(r){return r.row.key===saved.row;})[0];if(row){Settle.ui.goRow(row.index,saved.index);Settle.state.zone=saved.zone;Settle.state.ai=saved.ai||0;Settle.ui.keepAwake();Settle.ui.paint();}}else{Settle.state.zone=['dock','extras','home','full'].indexOf(saved.zone)>=0?saved.zone:'dock';Settle.state.di=saved.di||0;Settle.ui.keepAwake();Settle.ui.paint();}record('Retornou ao launcher');}cooldown=Date.now()+60000;last=Date.now();arm();}
+ document.addEventListener('keydown',touch,true);document.addEventListener('pointerdown',touch,true);document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(timer);else setTimeout(restore,0);});window.addEventListener('load',arm);
+ window.Screensaver={observe:function(row){if(!window.Settle||Settle.state.zone===null||options.indexOf(Settle.state.zone)<0)return;var signature=[Settle.state.zone,row&&row.key,Settle.state.ri,Settle.state.di].join('|');if(signature===positionSignature)return;positionSignature=signature;interactive=snapshot(row);},setTimeoutMs:function(ms){if([0,120000,300000,600000,1800000].indexOf(ms)<0)return;localStorage.setItem(KEY,JSON.stringify(ms));touch();},preview:function(){return start('preview');},settings:function(){return start('settings');},restoreAfterReturn:restore,status:function(){return{app:app,known:true,off:'',ms:timeout(),dueIn:timeout()?Math.max(0,Math.ceil((Math.max(last+timeout(),cooldown)-Date.now())/1000)):null,phase:phase,lastSession:lastSession,visible:!document.hidden,log:log.slice()};},touch:touch};
 })();

@@ -14,3 +14,5 @@ Brand logos are trademarks of their owners, used only to identify apps; see `src
 Data and artwork shown at runtime come from the services you add keys for, under their own terms:
 TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB), Trakt, Unsplash (photographer
 credit is shown on screen), OMDb (IMDb ratings) and Open-Meteo (weather).
+
+Kaze maintains the original Settle and Arn0 notices. Outfit is distributed under SIL OFL 1.1. Aerial remains a separate application; integrations/aerial/return.js supplies only the launcher return adapter.

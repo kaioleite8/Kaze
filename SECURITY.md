@@ -1,18 +1,15 @@
 # Security
 
-## Reporting a problem
+Report a suspected credential leak privately to the repository owner.
 
-Please report security issues privately through GitHub's **Report a vulnerability** button (Security tab of this
-repository), not in a public issue.
+Local packages include private/runtime and/or src/js/config.local.js. Keep them
+private. Public builds exclude those files and do not include personal playlists,
+catalog URLs, account tokens or signing material. Do not upload local WGT files.
 
-## Things to know when you run Settle
+Vetro provides administrative access to the TV. Use its existing pairing and
+network controls. The catalog bridge reads only the active Nuvio profile and
+queries configured metadata providers; it does not fetch or launch streams.
+Its registry is root-owned and must remain mode 600 in a mode 700 directory.
 
-- **Your keys are in your package.** `npm run build` packs `src/js/config.local.js` (TMDB, Trakt, OMDb, Unsplash
-  keys) into `dist/Settle-<version>-local.wgt`. Keep the `.wgt` to yourself and never commit `config.local.js`.
-- **Vetro runs as root and speaks plain HTTP.** Settle's Control Center sends shell commands to Vetro on the TV.
-  Keep the TV on a trusted home network, never forward Vetro's port to the internet, and consider Vetro's own
-  pairing setting. Read [Vetro's README](https://github.com/andrearicci93/vetro) before installing it.
-- **The Diagnostics receiver** (`npm run logs`) accepts reports from anything on your network and writes them to
-  `captures/`. Run it only while you need it.
-- **Trakt tokens** are stored in the TV app's local storage. Disconnect in Trakt (Settings > Connected Apps) if the
-  TV changes hands.
+The catalog bridge and Spotify/TizenTube bridges are separate integrations.
+The unsigned public package alone does not install or configure those services.

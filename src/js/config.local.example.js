@@ -11,11 +11,15 @@ window.LAUNCHER_LOCAL = {
     unsplash: '',           // daily wallpaper  https://unsplash.com/developers
     youtube: ''             // optional: "Trending on YouTube" above the dock (YouTube Data API v3 key)  https://console.cloud.google.com/apis/library/youtube.googleapis.com
   },
-  region: 'IN',             // where-to-watch country (ISO 3166-1)
-  locale: 'en-GB',
+  region: 'BR',             // where-to-watch country (ISO 3166-1)
+  locale: 'pt-BR',
   controlCenter: {
     vetroHost: '',          // the TV's own LAN address, if Vetro refuses loopback to apps
     logUrl: ''              // Diagnostics > OK sends a report here, e.g. 'http://<your-pc-ip>:8787/' (npm run logs)
   },
   weather: { latitude: null, longitude: null, label: '' }   // null = located once from your IP address
 };
+
+// Optional existing catalog and selected channels (no account tokens):
+// window.LAUNCHER_LOCAL.catalog = {base: '', query: '', movie: '', series: ''};
+// window.LAUNCHER_LOCAL.youtube = {channels: [{id: '', name: '', uploads: ''}]};

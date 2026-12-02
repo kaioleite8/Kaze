@@ -25,3 +25,11 @@ Thumbs.db
 
 # The web demo (npm run build:demo), deployed to Vercel by hand
 site/
+
+private/
+layout-backups/
+*.tar.gz
+__pycache__/
+
+**/obj/
+**/bin/

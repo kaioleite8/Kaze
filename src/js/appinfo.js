@@ -18,7 +18,7 @@
     'use strict';
 
     var C = window.LAUNCHER_CONFIG, KEY = (C.keys || {}).tmdb, REG = C.region || 'IN', MAP = C.tmdbProviders || {};
-    var CK = 'settle.appinfo.v4', API = 'https://api.themoviedb.org/3';
+    var CK = 'settle.appinfo.v5.tizentube', API = 'https://api.themoviedb.org/3';
     var data = null, busy = {}, provCache = null;
 
     function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -48,21 +48,21 @@
     function providerId(label) {
         if (MAP[label]) return Promise.resolve(MAP[label]);
         var short = (window.Recs && window.Recs.short) || function (n) { return n; };      // not in config: match by name, once a session
-        var p = provCache || (provCache = tmdb('/watch/providers/movie', 'watch_region=' + REG + '&language=en-US').then(function (j) { return j.results || []; }));
+        var p = provCache || (provCache = tmdb('/watch/providers/movie', 'watch_region=' + REG + '&language=pt-BR').then(function (j) { return j.results || []; }));
         return p.then(function (list) { var x = list.filter(function (q) { return short(q.provider_name) === label; })[0]; return x ? x.provider_id : 0; });
     }
 
     function tmdbList(label) {
         return providerId(label).then(function (id) {
             if (!id) return [];
-            var base = 'with_watch_providers=' + id + '&watch_region=' + REG + '&with_watch_monetization_types=flatrate&sort_by=popularity.desc&vote_count.gte=100&include_adult=false&language=en-US';
+            var base = 'with_watch_providers=' + id + '&watch_region=' + REG + '&with_watch_monetization_types=flatrate&sort_by=popularity.desc&vote_count.gte=100&include_adult=false&language=pt-BR';
             var since = new Date(Date.now() - 1100 * 86400000).toISOString().slice(0, 10);
             return Promise.all([
                 tmdb('/discover/movie', base + '&primary_release_date.gte=' + since).catch(function () { return { results: [] }; }),
                 tmdb('/discover/tv', base + '&first_air_date.gte=' + since).catch(function () { return { results: [] }; })
             ]).then(function (r) {
-                var mv = (r[0].results || []).slice(0, 5).map(function (m) { return item(m, 'Movie'); });
-                var tv = (r[1].results || []).slice(0, 5).map(function (m) { return item(m, 'Series'); });
+                var mv = (r[0].results || []).slice(0, 5).map(function (m) { return item(m, 'Filme'); });
+                var tv = (r[1].results || []).slice(0, 5).map(function (m) { return item(m, 'Série'); });
                 var out = [], i;
                 for (i = 0; i < 5; i++) { if (mv[i]) out.push(mv[i]); if (tv[i]) out.push(tv[i]); }      // interleaved: the top ~10
                 return out.filter(function (x) { return x.title; });
@@ -81,7 +81,7 @@
                 if (!ids.length) return list(i + 1);
                 return json('https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=' + ids.join(',') + '&market=' + mkt() + '&languages=en-us').then(function (p) {
                     var out = (p.Products || []).filter(function (x) { return x.LocalizedProperties && x.LocalizedProperties[0] && x.LocalizedProperties[0].ProductTitle; })
-                        .map(function (x) { return { title: x.LocalizedProperties[0].ProductTitle, label: 'Trending on Game Pass', sub: 'Game Pass', bd: '' }; });
+                        .map(function (x) { return { title: x.LocalizedProperties[0].ProductTitle, label: 'Em alta no Game Pass', sub: 'Game Pass', bd: '' }; });
                     return out.length ? out : list(i + 1);
                 });
             }).catch(function () { return list(i + 1); });
@@ -103,7 +103,7 @@
         if (yk) {
             return json('https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=10&regionCode=' + mkt() + '&key=' + encodeURIComponent(yk)).then(function (j) {
                 return (j.items || []).filter(function (v) { return v.snippet && v.snippet.title && v.snippet.liveBroadcastContent !== 'live'; })
-                    .map(function (v) { return { title: v.snippet.title, label: 'Trending on YouTube', sub: v.snippet.channelTitle || '', bd: '' }; });
+                    .map(function (v) { return { title: v.snippet.title, label: 'Em alta no TizenTube', sub: v.snippet.channelTitle || '', thumb: ((v.snippet.thumbnails || {}).high || (v.snippet.thumbnails || {}).medium || (v.snippet.thumbnails || {}).default || {}).url || '', bd: '' }; });
             });
         }
         var R = window.Recs;
@@ -112,10 +112,10 @@
             var films = list.filter(function (m) { return m.type === 'movie'; }).slice(0, 3);
             return Promise.all(films.map(function (m) { return R.details(m).then(function (x) { return x && x.trailer ? m : null; }, function () { return null; }); }));
         }).then(function (l) {
-            return l.filter(Boolean).map(function (m) { return { title: m.title, label: 'Trailers on YouTube', sub: ['Trailer', m.year].filter(Boolean).join(' · '), bd: '' }; });
+            return l.filter(Boolean).map(function (m) { return { title: m.title, label: 'Trailers no YouTube', sub: ['Trailer', m.year].filter(Boolean).join(' · '), bd: '' }; });
         });
     }
-    var GAMES = [{ re: /xbox/i, run: gamePass }, { re: /geforce/i, run: steam }, { re: /youtube/i, run: youtube }];
+    var GAMES = [{ re: /xbox/i, run: gamePass }, { re: /geforce/i, run: steam }];
     function gameFor(label) { return GAMES.filter(function (g) { return g.re.test(label); })[0] || null; }
 
     /* ---------- what the rest of the app uses ---------- */
@@ -126,10 +126,10 @@
     }
 
     // The title for this app today, from cache, or null. Never touches the network.
-    function get(label) { return pick(store().items[label], label); }
+    function get(label) { if (/youtube|tizentube/i.test(label)) return null; return pick(store().items[label], label); }
 
     // cb(item|null): at once from cache, or when the first list arrives. A fresher list than the one shown is cached for next time.
-    function ensure(label, cb) {
+    function ensure(label, cb) { if (/youtube|tizentube/i.test(label)) { cb(null); return; }
         var s = store(), entry = s.items[label], shown = !!(entry && entry.list && entry.list.length);
         if (shown) cb(pick(entry, label));
         if (entry && entry.day === today()) { if (!shown) cb(null); return; }               // fresh (even if empty: do not ask again today)

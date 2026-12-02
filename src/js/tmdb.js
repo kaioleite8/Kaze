@@ -14,7 +14,7 @@
     var C = window.LAUNCHER_CONFIG, KEY = (C.keys || {}).tmdb, REG = C.region || 'IN';
     // AWAY: back after this long, the rows are drawn afresh (a new page of picks). Each refresh is ~50 TMDB calls and a new
     // set of posters, so it is hours, not the 30 minutes it once was; a new day and Control Center > Refresh still renew them.
-    var CK = 'settle.recs.v3', AWAY = 6 * 3600 * 1000, N = 12, hiddenAt = 0;
+    var CK = 'settle.recs.v4.trending', AWAY = 6 * 3600 * 1000, N = 12, hiddenAt = 0;
     function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }   // the cache is keyed by local date
     var API = 'https://api.themoviedb.org/3', IMG = 'https://image.tmdb.org/t/p/w185';
     var SHORT = { 'Amazon Prime Video': 'Prime Video', 'Amazon Video': 'Prime Video', 'Disney Plus Hotstar': 'JioHotstar', 'Hotstar': 'JioHotstar', 'Sony Liv': 'SonyLIV', 'Sonyliv': 'SonyLIV', 'Apple TV Plus': 'Apple TV', 'Apple TV+': 'Apple TV' };
@@ -93,7 +93,7 @@
 
         var others = flat.filter(function (n) { return n !== primary; }), rentOthers = rent.filter(function (n) { return n !== primary; });
         var note = !streaming ? 'Not streaming in ' + country() + ' yet'
-            : (kind === 'rent' ? 'Rent in ' : 'Streaming in ') + country() +
+            : (kind === 'rent' ? 'Rent in ' : 'Disponível no ') + country() +
               (others.length ? ' · also on ' + others[0] : (rentOthers.length ? ' · also on ' + rentOthers[0] + ' to rent' : ''));
 
         var year = (d.release_date || d.first_air_date || '').slice(0, 4), genre = d.genres && d.genres[0] ? d.genres[0].name : '';
@@ -101,7 +101,7 @@
             id: (tv ? 'tv' : 'tm') + d.id, tmdb: d.id, type: tv ? 'tv' : 'movie', imdb: d.imdb_id || (d.external_ids && d.external_ids.imdb_id) || '',
             tier: tier, title: d.title || d.name || d.original_title || d.original_name,
             art: d.poster_path ? IMG + d.poster_path : '', bd: d.backdrop_path || '', bg: '#16181C',
-            provider: primary || 'Not streaming', prov: streaming ? primary + (kind === 'rent' ? ' · rent' : '') : 'Not streaming',
+            provider: primary || 'Indisponível', prov: streaming ? primary + (kind === 'rent' ? ' · rent' : '') : 'Indisponível',
             streaming: streaming, note: note,
             meta: [year, genre, tv ? seasons(d) : runtime(d.runtime), tv ? certTv(d) : cert(d)].filter(Boolean).join(' · '),
             desc: d.overview || d.tagline || ''
@@ -109,7 +109,7 @@
     }
 
     function detail(id) {
-        return get('/movie/' + id, 'append_to_response=watch/providers,release_dates&language=en-US').then(toItem).catch(function () { return null; });
+        return get('/movie/' + id, 'append_to_response=watch/providers,release_dates&language=pt-BR').then(toItem).catch(function () { return null; });
     }
 
     // Each refresh looks one page further down TMDB's popular list (pages 1-5, then round again), so it does not hand
@@ -129,7 +129,7 @@
         var since = new Date(Date.now() - 548 * 86400000).toISOString().slice(0, 10);   // last ~18 months
         return get('/discover/movie', 'region=' + REG + '&watch_region=' + REG + '&with_watch_monetization_types=flatrate' +
             (prov && prov.length ? '&with_watch_providers=' + prov.join('|') : '') +
-            '&sort_by=popularity.desc&vote_count.gte=200&primary_release_date.gte=' + since + '&include_adult=false&language=en-US&page=' + (page || 1))
+            '&sort_by=popularity.desc&vote_count.gte=200&primary_release_date.gte=' + since + '&include_adult=false&language=pt-BR&page=' + (page || 1))
             .then(function (j) {
                 var ids = (j.results || []).filter(function (m) { return m.poster_path; }).slice(0, 20).map(function (m) { return m.id; });
                 if (!ids.length && page > 1) return discover(1, prov);           // fewer pages than that: start over
@@ -138,10 +138,8 @@
     }
     // Popular films streaming on the apps you have first; popular films anywhere after them, to fill.
     function popularIds(page) {
-        var prov = myProviders();
-        if (!prov.length) return discover(page);
-        return Promise.all([discover(page, prov).catch(function () { return []; }), discover(page)]).then(function (r) {
-            return r[0].concat(r[1].filter(function (x) { return r[0].indexOf(x) < 0; }));
+        return get('/trending/movie/week', 'language=pt-BR&page=1').then(function(j) {
+            return (j.results || []).filter(function(m) {return m.poster_path && !m.adult;}).map(function(m) {return m.id;});
         });
     }
     // Most watchable first (see toItem), keeping the incoming order within a tier.
@@ -196,7 +194,7 @@
 
     function say(m) { var e = new Error(m); e.friendly = true; return e; }       // a message the panel may show as is
     function refresh(force, manual) {
-        if (!KEY) return manual ? Promise.reject(say('Needs a TMDB key')) : undefined;
+        if (!KEY) return manual ? Promise.reject(say('Requer chave TMDB')) : undefined;
         var src = source(), c = load(), T = window.Trakt, WL = 20, wlAll = [], wlTop = [];
         if (force !== true && c && c.region === REG && c.src === src && c.day === today()) return manual ? Promise.resolve() : undefined;
         var ready = window.Platform ? window.Platform.ready() : Promise.resolve();
@@ -209,7 +207,7 @@
         }
         var POOL = 2 * N + 4;                         // more candidates than slots, so the ones you can stream here can win
         return ready.catch(function () {}).then(loadSeen).then(function () {
-            if (src !== 'trakt') return popularIds(nextPage()).then(function (ids) { return freshPick(ids.filter(unseen), POOL); });
+            if (src !== 'trakt') return popularIds(1).then(function (ids) { return ids.filter(unseen).slice(0, POOL); });
             // Rail order: your watchlist (newest first), then Trakt's picks, then popular titles to fill.
             return Promise.all([T.watchlist().catch(function () { return []; }), traktIds().catch(function () { return []; })]).then(function (r) {
                 wlAll = r[0]; wlTop = wlAll.filter(unseen).slice(0, WL);
@@ -218,7 +216,7 @@
                 var picks = freshPick(r[1].filter(function (x) { return wlTop.indexOf(x) < 0 && unseen(x); }), need), base = wlTop.concat(picks);
                 if (picks.length >= need) return base;
                 return popularIds(nextPage()).then(function (pop) {
-                    if (!base.length && window.Settle) window.Settle.toast('Nothing on your Trakt watchlist or picks yet. Showing what’s popular.');
+                    if (!base.length && window.Settle) window.Settle.toast('Nada na sua lista ou sugestões do Trakt ainda. Mostrando o que está em alta.');
                     var more = freshPick(pop.filter(function (x) { return base.indexOf(x) < 0 && unseen(x); }), need - picks.length);
                     return base.concat(more);
                 });
@@ -228,7 +226,7 @@
         }).then(function (items) {
             items = items.filter(Boolean);
             items.forEach(function (r) { if (traktOf[r.tmdb]) r.trakt = traktOf[r.tmdb]; });
-            if (src !== 'trakt') return rank(items.filter(function (r) { return r.art; })).slice(0, N);
+            if (src !== 'trakt') return items.filter(function (r) { return r.art; }).slice(0, N);
             items = items.filter(function (r) { return r.art; });
             items.forEach(function (r) { r.wl = wlAll.indexOf(r.tmdb) >= 0; });
             var mine = items.filter(function (r) { return wlTop.indexOf(r.tmdb) >= 0; })
@@ -237,12 +235,12 @@
             rest = rank(rest);                                                     // streaming on your apps first, then rent on them, then elsewhere
             return mine.concat(rest.slice(0, N));                                  // the watchlist row, then a full For tonight row
         }).then(function (items) {
-            if (!items.length) { if (manual) throw say('Nothing new found'); if (window.Settle && window.Settle.recsFailed) window.Settle.recsFailed(); return; }
+            if (!items.length) { if (manual) throw say('Nada novo encontrado'); if (window.Settle && window.Settle.recsFailed) window.Settle.recsFailed(); return; }
             shownAdd(items.filter(function (r) { return !r.wl; }).map(function (r) { return r.tmdb; }));
             save({ t: Date.now(), day: today(), region: REG, src: src, items: items });
             if (window.Settle) window.Settle.setRecs(items, manual === true);
         }).catch(function (e) {
-            if (manual) throw (e && e.friendly ? e : say('Could not refresh'));
+            if (manual) throw (e && e.friendly ? e : say('Não foi possível atualizar'));
             if (window.Settle && window.Settle.recsFailed) window.Settle.recsFailed();      // only shows anything when the rail is empty
         });
     }
@@ -319,7 +317,7 @@
         if (!r || !r.tmdb || !KEY) return Promise.resolve(null);
         var tv = r.type === 'tv', mk = (tv ? 'tv' : 'm') + r.tmdb;
         if (more[mk]) return Promise.resolve(more[mk]);
-        return get((tv ? '/tv/' : '/movie/') + r.tmdb, 'append_to_response=credits,watch/providers,recommendations,videos&language=en-US').then(function (d) {
+        return get((tv ? '/tv/' : '/movie/') + r.tmdb, 'append_to_response=credits,watch/providers,recommendations,videos&language=pt-BR').then(function (d) {
             var wp = (d['watch/providers'] && d['watch/providers'].results && d['watch/providers'].results[REG]) || {};
             var crew = (d.credits && d.credits.crew) || [], cast = (d.credits && d.credits.cast) || [];
             function tag(list) { return names(list).map(function (n) { return { name: n, onTv: onTv(n) }; }); }
@@ -354,7 +352,7 @@
        Watchlist row. Once a day, cached whole; one call per show (tv/{id} with providers, rating and IMDb id). */
     var SK = 'settle.shows.v2', SPK = 'settle.showpage.v1';
     function showDetail(id) {
-        return get('/tv/' + id, 'append_to_response=watch/providers,content_ratings,external_ids&language=en-US')
+        return get('/tv/' + id, 'append_to_response=watch/providers,content_ratings,external_ids&language=pt-BR')
             .then(function (d) { return toItem(d, 'tv'); }).catch(function () { return null; });
     }
     // Kids, News, Reality, Soap and Talk are left out of the TV shows row unless config.shows.skipGenres says otherwise.
@@ -363,7 +361,7 @@
         var since = new Date(Date.now() - 3 * 365 * 86400000).toISOString().slice(0, 10);     // on air in the last ~3 years
         return get('/discover/tv', 'watch_region=' + REG + '&with_watch_monetization_types=flatrate' +
             (prov && prov.length ? '&with_watch_providers=' + prov.join('|') : '') +
-            '&sort_by=popularity.desc&vote_count.gte=100&air_date.gte=' + since + '&include_adult=false&language=en-US&page=' + (page || 1) +
+            '&sort_by=popularity.desc&vote_count.gte=100&air_date.gte=' + since + '&include_adult=false&language=pt-BR&page=' + (page || 1) +
             (SKIP_TV.length ? '&without_genres=' + SKIP_TV.join('|') : ''))
             .then(function (j) {
                 return (j.results || []).filter(function (m) {
@@ -412,8 +410,8 @@
     function search(q) {
         if (!KEY) return Promise.resolve([]);
         var ql = q.toLowerCase();
-        return get('/search/multi', 'query=' + encodeURIComponent(q) + '&include_adult=false&language=en-US&page=1').then(function (j) {
-            return (j.results || []).filter(function (m) { return (m.media_type === 'movie' || m.media_type === 'tv') && m.poster_path; }).map(function (m) {
+        return get('/search/multi', 'query=' + encodeURIComponent(q) + '&include_adult=false&language=pt-BR&page=1').then(function (j) {
+            return (j.results || []).filter(function (m) { return (m.media_type === 'movie' || m.media_type === 'tv') && m.poster_path && /\d{4}-\d{2}-\d{2}/.test(m.release_date || m.first_air_date || '') && (m.release_date || m.first_air_date) <= new Date().toISOString().slice(0,10); }).map(function (m) {
                 var names = [m.title, m.name, m.original_title, m.original_name].filter(Boolean).map(function (s) { return s.toLowerCase(); });
                 var rank = names.some(function (n) { return n.indexOf(ql) === 0; }) ? 0 : names.some(function (n) { return n.indexOf(ql) >= 0; }) ? 1 : 2;
                 return { m: m, rank: rank };
@@ -426,15 +424,15 @@
     var trendP = null;
     function trending() {
         if (!KEY) return Promise.resolve([]);
-        if (!trendP) trendP = get('/trending/all/week', 'language=en-US').then(function (j) {
-            return (j.results || []).filter(function (m) { return (m.media_type === 'movie' || m.media_type === 'tv') && m.poster_path; }).slice(0, 16).map(function (m) { return pickOf(m); });
+        if (!trendP) trendP = get('/trending/all/week', 'language=pt-BR').then(function (j) {
+            return (j.results || []).filter(function (m) { return (m.media_type === 'movie' || m.media_type === 'tv') && m.poster_path && /\d{4}-\d{2}-\d{2}/.test(m.release_date || m.first_air_date || '') && (m.release_date || m.first_air_date) <= new Date().toISOString().slice(0,10); }).slice(0, 16).map(function (m) { return pickOf(m); });
         }).catch(function () { trendP = null; return []; });
         return trendP;
     }
 
-    window.Recs = { search: search, trending: trending, shows: cachedShows, imdb: imdb, details: details, item: item, dismiss: dismiss, forget: forget, addWatched: addWatched, short: short, cached: cached, refresh: refresh, refreshNow: function () { refreshShows(true, true); return refresh(true, true); }, setWl: setWl, hasKey: !!KEY };
-    window.addEventListener('load', function () { refresh(); refreshShows(); });
+    window.Recs = { search: search, trending: trending, shows: function(){return null;}, imdb: imdb, details: details, item: item, dismiss: dismiss, forget: forget, addWatched: addWatched, short: short, cached: function(){return null;}, refresh: refresh, refreshNow: function () { refreshShows(true, true); return refresh(true, true); }, setWl: setWl, hasKey: !!KEY };
+    
     // Back from another app: refresh if the day changed, or if we were away long enough that picks may have moved.
     document.addEventListener('visibilitychange', function () { if (document.hidden) hiddenAt = Date.now(); });
-    (window.onWake = window.onWake || []).push(function () { var f = hiddenAt && Date.now() - hiddenAt > AWAY ? true : undefined; refresh(f); refreshShows(f); });
+    
 })();
