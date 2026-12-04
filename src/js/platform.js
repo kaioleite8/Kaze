@@ -5,8 +5,39 @@
     try { tizen.application.launch(id, function () { H(id); }, failed); }
     catch (error) { failed(error); }
 }
-function _(){for(var n=window.LAUNCHER_CONFIG.nuvio||{},t=n.apps||[],i=0;i<t.length;i++){var r=t[i]||{},o=r.appId;if(o&&r.link&&e.some(function(n){return n.id===o}))return{appId:o,link:r.link,operation:r.operation||n.operation,key:r.key||n.key,types:r.types||n.types||{}}}return null}function j(n,t){var e=_();return e?e.link.replace("{type}",e.types[n]||e.types.movie||n).replace("{tmdb}",encodeURIComponent(t)):""}var Z=/^(com\.samsung\.tv\.csfs|com\.samsung\.tv\.coba\.|org\.tizen\.tv-viewer)|tv-?viewer|hdmi|vetro/i;function G(n){return String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"")}function W(n){var t=G(n);return t?l.filter(function(n){return G(n.label)===t})[0]:null}window.Platform={apps:function(t,l){return R=t,o=l||null,J=function(t){if(!n)return e=t.apps.map(function(n){return{id:n.id||"mock."+n.label,name:n.label,packageId:"",iconPath:"",show:!0}}).concat((window.MOCK&&window.MOCK.apps||[]).map(function(n){return{id:(window.MOCK.ids||{})[n]||"mock."+n,name:n,packageId:"",iconPath:"",show:!0}})).concat((window.MOCK&&window.MOCK.hidden||[]).map(function(n){return{id:n,name:n,packageId:"",iconPath:"",show:!0}})),window.MOCK&&window.MOCK.tvApps&&(e=window.MOCK.tvApps.map(function(n){return{id:n.id,name:n.name,packageId:"",iconPath:"",show:!0}})),window.MOCK&&window.MOCK.appsFail?function(n){var t=e;return e=[],r="none",u=setTimeout(function i(){window.MOCK.appsFail-- >0?u=setTimeout(i,Math.min(6e4,1e3*Math.pow(2,a++))):(e=t,r="live",a=0,D(n),o&&o())},50),Promise.resolve(K(n))}(t):(r="live",D(t),Promise.resolve(K(t)));var l=function(){try{var n=JSON.parse(localStorage.getItem(i));return Array.isArray(n)&&n.length?n:null}catch(n){return null}}();l&&(e=l,r="cache",D(t));var s=F(t);return l?(c=!0,s.catch(function(){}),Promise.resolve(K(t))):s.then(function(){return c=!0,K(t)},function(){return c=!0,K(t)})}(t)},ready:function(){return J||Promise.resolve()},isInstalled:function(n){return!!W(n)},launch:U,launchProvider:function(n){var t=W((window.LAUNCHER_CONFIG.providerApps||{})[n])||W(n);t&&U(t.id)},launchDeep:function(t,e){return new Promise(function(i,r){if(!n)return H(t),console.log("[deeplink]",t,e),i(t);try{var o=new tizen.ApplicationControl("http://samsung.com/appcontrol/operation/eden_resume",null,null,null,[new tizen.ApplicationControlData("PAYLOAD",[JSON.stringify({values:e})])]);tizen.application.launchAppControl(o,t,function(){H(t);i(t)},function(n){p("deeplink",t,n),r(n)})}catch(n){p("deeplink",t,n),r(n)}})},providerApp:function(n){return W((window.LAUNCHER_CONFIG.providerApps||{})[n])||W(n)||null},nuvioLink:j,launchNuvio:function(t,e){var i=_();if(!i)return Promise.reject(new Error("Nuvio não está instalado"));var r=j(t,e),o=i.appId;return new Promise(function(t,e){if(!n)return H(o),console.log("[nuvio] "+r),t();try{var a=new tizen.ApplicationControl(i.operation,null,null,null,[new tizen.ApplicationControlData(i.key,[r])]);tizen.application.launchAppControl(a,o,function(){H(o);t()},function(n){p("nuvio",o,n),e(n)})}catch(n){p("nuvio",o,n),e(n)}})},hasNuvio:function(){return!!_()},nuvioApp:function(){var n=_();return n?n.appId:null},canUninstall:function(t){var i=e.filter(function(n){return n.id===t})[0];return!(!i||n&&!i.packageId||i.id===m()||/vetro/i.test(i.id+" "+(i.name||""))||/^SettleTv01\./.test(i.id))},sources:function(){
-    if (!n) return Promise.resolve([1,2,3,4].map(function(port){return {n:port,label:'HDMI '+port,on:port!==3};}));
+function _(){for(var n=window.LAUNCHER_CONFIG.nuvio||{},t=n.apps||[],i=0;i<t.length;i++){var r=t[i]||{},o=r.appId;if(o&&r.link&&e.some(function(n){return n.id===o}))return{appId:o,link:r.link,operation:r.operation||n.operation,key:r.key||n.key,types:r.types||n.types||{}}}return null}function j(n,t){var e=_();return e?e.link.replace("{type}",e.types[n]||e.types.movie||n).replace("{tmdb}",encodeURIComponent(t)):""}var Z=/^(com\.samsung\.tv\.csfs|com\.samsung\.tv\.coba\.|org\.tizen\.tv-viewer)|tv-?viewer|hdmi|vetro/i;function G(n){return String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"")}function W(n){var t=G(n);return t?l.filter(function(n){return G(n.label)===t})[0]:null}var sourceNamesKey='kaze.source-names.v1';
+function sourceNames() {
+    try {
+        var names=JSON.parse(localStorage.getItem(sourceNamesKey));
+        if(names && typeof names==='object' && !Array.isArray(names)) return names;
+    } catch(ignored) {}
+    return {};
+}
+function describeSource(source,connected,current,names) {
+    var port=source.type==='TV' ? 'TV' : source.type+' '+source.number;
+    var original=port;
+    if (source.type === 'TV') original='TV ao vivo';
+    if (source.type === 'HDMI' && source.number === 1) original='Fire TV (HDMI 1)';
+    var key=source.type+':'+source.number,alias=names[key];
+    var label=typeof alias==='string' && alias ? (alias===port ? port : alias+' ('+port+')') : original;
+    return {n:source.number,port:port,key:key,alias:alias||'',label:label,on:connected,
+        active:!!current && current.type===source.type && current.number===source.number,src:source};
+}
+function renameSource(entry,name) {
+    var names=sourceNames();
+    name=String(name||'').trim();
+    if(name.length>40) throw Error('Use até 40 caracteres.');
+    if(name) names[entry.key]=name;
+    else delete names[entry.key];
+    localStorage.setItem(sourceNamesKey,JSON.stringify(names));
+    entry.alias=name;
+    return describeSource(entry.src,entry.on,null,names).label;
+}
+window.Platform={apps:function(t,l){return R=t,o=l||null,J=function(t){if(!n)return e=t.apps.map(function(n){return{id:n.id||"mock."+n.label,name:n.label,packageId:"",iconPath:"",show:!0}}).concat((window.MOCK&&window.MOCK.apps||[]).map(function(n){return{id:(window.MOCK.ids||{})[n]||"mock."+n,name:n,packageId:"",iconPath:"",show:!0}})).concat((window.MOCK&&window.MOCK.hidden||[]).map(function(n){return{id:n,name:n,packageId:"",iconPath:"",show:!0}})),window.MOCK&&window.MOCK.tvApps&&(e=window.MOCK.tvApps.map(function(n){return{id:n.id,name:n.name,packageId:"",iconPath:"",show:!0}})),window.MOCK&&window.MOCK.appsFail?function(n){var t=e;return e=[],r="none",u=setTimeout(function i(){window.MOCK.appsFail-- >0?u=setTimeout(i,Math.min(6e4,1e3*Math.pow(2,a++))):(e=t,r="live",a=0,D(n),o&&o())},50),Promise.resolve(K(n))}(t):(r="live",D(t),Promise.resolve(K(t)));var l=function(){try{var n=JSON.parse(localStorage.getItem(i));return Array.isArray(n)&&n.length?n:null}catch(n){return null}}();l&&(e=l,r="cache",D(t));var s=F(t);return l?(c=!0,s.catch(function(){}),Promise.resolve(K(t))):s.then(function(){return c=!0,K(t)},function(){return c=!0,K(t)})}(t)},ready:function(){return J||Promise.resolve()},isInstalled:function(n){return!!W(n)},launch:U,launchProvider:function(n){var t=W((window.LAUNCHER_CONFIG.providerApps||{})[n])||W(n);t&&U(t.id)},launchDeep:function(t,e){return new Promise(function(i,r){if(!n)return H(t),console.log("[deeplink]",t,e),i(t);try{var o=new tizen.ApplicationControl("http://samsung.com/appcontrol/operation/eden_resume",null,null,null,[new tizen.ApplicationControlData("PAYLOAD",[JSON.stringify({values:e})])]);tizen.application.launchAppControl(o,t,function(){H(t);i(t)},function(n){p("deeplink",t,n),r(n)})}catch(n){p("deeplink",t,n),r(n)}})},providerApp:function(n){return W((window.LAUNCHER_CONFIG.providerApps||{})[n])||W(n)||null},nuvioLink:j,launchNuvio:function(t,e){var i=_();if(!i)return Promise.reject(new Error("Nuvio não está instalado"));var r=j(t,e),o=i.appId;return new Promise(function(t,e){if(!n)return H(o),console.log("[nuvio] "+r),t();try{var a=new tizen.ApplicationControl(i.operation,null,null,null,[new tizen.ApplicationControlData(i.key,[r])]);tizen.application.launchAppControl(a,o,function(){H(o);t()},function(n){p("nuvio",o,n),e(n)})}catch(n){p("nuvio",o,n),e(n)}})},hasNuvio:function(){return!!_()},nuvioApp:function(){var n=_();return n?n.appId:null},canUninstall:function(t){var i=e.filter(function(n){return n.id===t})[0];return!(!i||n&&!i.packageId||i.id===m()||/vetro/i.test(i.id+" "+(i.name||""))||/^SettleTv01\./.test(i.id))},renameSource:renameSource,sources:function(){
+    var names=sourceNames();
+    if (!n) return Promise.resolve([1,2,3,4].map(function(port){
+        return describeSource({type:'HDMI',number:port},port!==3,null,names);
+    }));
     return d(new Promise(function(resolve,reject){
         tizen.systeminfo.getPropertyValue('VIDEOSOURCE',resolve,reject);
     }),8000).then(function(info){
@@ -15,10 +46,7 @@ function _(){for(var n=window.LAUNCHER_CONFIG.nuvio||{},t=n.apps||[],i=0;i<t.len
         var entries=[];
         function add(source,connected) {
             if(!source || !source.type) return;
-            var active=current && current.type===source.type && current.number===source.number;
-            var label=source.type==='TV'?'TV':source.type+' '+source.number;
-            if(source.type==='HDMI' && source.number===1) label='Fire TV (HDMI 1)';
-            entries.push({n:source.number,label:label,on:connected,active:!!active,src:source});
+            entries.push(describeSource(source,connected,current,names));
         }
         (info.connected||[]).forEach(function(source){add(source,true);});
         (info.disconnected||[]).forEach(function(source){add(source,false);});

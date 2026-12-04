@@ -34,7 +34,7 @@ Kaze é um fork de [Settle](https://github.com/SherrySingh03/settle), que nasceu
 
 ## Usar o Kaze sem root
 
-Na Q60B, abra a central de controle dentro do Kaze para acessar as configurações do launcher. Enquanto o acesso administrativo estiver indisponível ou em verificação, a central abre a página **Kaze**. As opções de aparência, o dock e a organização das fileiras funcionam no próprio aplicativo. O botão Voltar fecha a central.
+Na Q60B, **Todos os apps** e **Fontes** ficam no topo. O atalho **Personalizar** no dock abre a aparência do launcher. Para as demais preferências locais, abra a central com o botão vermelho ou dois toques em Reproduzir/Pausar.
 
 - Em **Cores e tema**, ligue **Contorno de foco reforçado** para destacar a seleção do controle remoto no dock, nas capas e nos menus.
 - Em **Aparência e desempenho**, use as setas para comparar opções na prévia. Selecione **Aplicar** para salvar ou **Cancelar** para voltar à configuração anterior.
@@ -45,6 +45,12 @@ Na Q60B, abra a central de controle dentro do Kaze para acessar as configuraçõ
 No dock, selecione **Personalizar** para abrir **Aparência e desempenho**. A partir do primeiro app, ← leva diretamente a Personalizar. Escolha a tela inicial e compare a prévia. **Panorama** destaca o aplicativo em foco acima do dock. **Catálogo** mostra dez atalhos por vez e traz a primeira fileira de conteúdo para mais perto do topo. **Só apps** centraliza o dock e deixa as fileiras acessíveis com ↓. A opção **Superfícies** alterna entre **Sólidas** (padrão) e **Vidro**. Selecione **Aplicar** para salvar. Voltar cancela a prévia.
 
 Os fixados vêm primeiro. Em seguida aparecem os demais aplicativos da biblioteca, uma vez cada, e, ao final, **Personalizar**. Segure **OK** em um fixado, mova com ← ou → e confirme com OK. Segure **OK** sobre outro app para fixá-lo. Em **Todos os apps**, o menu de cada app permite desafixar. O filtro **Recentes** usa o histórico local de abertura. Para chegar à biblioteca a partir de qualquer posição do dock, pressione **↑ e OK**. Para abrir **Fontes** e escolher uma entrada da TV, pressione **↑, → e OK**.
+
+Se mantiver ← ou → pressionada, a seleção percorre o dock até a extremidade. Solte e pressione outra vez para passar do último item ao primeiro, ou do primeiro ao último.
+
+Em **Personalizar**, **Fundo da tela inicial → Cor lisa** usa a cor do tema e dispensa a atualização das fotos de parede. Em **Nomes no dock**, escolha entre **Sempre visíveis** e **Só no foco**. As duas escolhas podem ser combinadas com qualquer layout.
+
+Em **Fontes**, a seleção começa na entrada que o Tizen informa estar em uso. Pressione **→** para dar um nome à entrada, como **PC (HDMI 2)**. O nome vale dentro do Kaze e pode ser restaurado pelo mesmo menu. **OK** abre a entrada. **TV ao vivo** aparece quando a TV informa uma entrada de antena ou cabo.
 
 ## Seu catálogo, suas fileiras
 

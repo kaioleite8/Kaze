@@ -62,7 +62,7 @@ async function verifySources() {
     const input = {type:'HDMI',number:2};
     ctx.tizen.systeminfo = {getPropertyValue(name,success) {
         assert.equal(name,'VIDEOSOURCE');
-        success({connected:[input],disconnected:[{type:'HDMI',number:1}]});
+        success({connected:[{type:'TV',number:1}],disconnected:[input,{type:'HDMI',number:1}]});
     }};
     let selected;
     ctx.tizen.tvwindow = {
@@ -72,13 +72,24 @@ async function verifySources() {
         }
     };
     const entries = await ctx.Platform.sources();
-    assert.equal(entries.length,2);
+    assert.equal(entries.length,3);
+    assert.equal(entries[2].label,'TV ao vivo');
     assert.equal(entries[1].active,true);
     assert.equal(entries[0].on,false);
+    assert.equal(entries[1].on,false);
+    assert.equal(ctx.Platform.renameSource(entries[1], ' PC '), 'PC (HDMI 2)');
+    const renamed = await ctx.Platform.sources();
+    assert.equal(renamed[1].label,'PC (HDMI 2)');
+    assert.equal(renamed[1].src,input);
+    assert.equal(renamed[0].label,entries[0].label);
+    assert.throws(() => ctx.Platform.renameSource(renamed[1],'a'.repeat(41)), /40/);
+    assert.equal(ctx.Platform.renameSource(renamed[1], ''), 'HDMI 2');
+    assert.equal((await ctx.Platform.sources())[1].alias,'');
+    assert.equal(selected,undefined);
     await ctx.Platform.openSource(entries[1]);
     assert.equal(selected,input);
     ctx.tizen.tvwindow.setSource = (source,success,failure) => failure();
     await assert.rejects(ctx.Platform.openSource(entries[1]), /HDMI 2/);
-    console.log('PASS: public input enumeration, selection, active source and refusal.');
+    console.log('PASS: input names survive enumeration and reset; standby active input, TV viewer and refusals.');
 }
 verifySources().catch(error => {console.error(error); process.exitCode=1;});
