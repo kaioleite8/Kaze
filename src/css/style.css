@@ -306,3 +306,18 @@ body,input,button{font-family:Outfit,Arial,sans-serif}
 .luar-panel{overflow:hidden}
 .luar-brand,.luar-panel h1,.luar-help{flex-shrink:0}
 .luar-sidebar-list,.luar-options{overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;overscroll-behavior:contain}
+
+/* An inset light ring and a dark edge stay visible on light and dark artwork. */
+#stage.kaze-strong-focus .dcell.on > .tile,
+#stage.kaze-strong-focus .acell.on > .tile,
+#stage.kaze-strong-focus .rrow.focus-row .pcell.on > .tile,
+#stage.kaze-strong-focus .luar-panel button.on,
+#stage.kaze-strong-focus .experience-panel button.on,
+#stage.kaze-strong-focus .app-category.on,
+#stage.kaze-strong-focus #dock-more.on,
+#stage.kaze-strong-focus .cc-row.on,
+#stage.kaze-strong-focus .cct.on {
+    outline: 5px solid white;
+    outline-offset: -5px;
+    box-shadow: 0 0 0 3px #121212;
+}

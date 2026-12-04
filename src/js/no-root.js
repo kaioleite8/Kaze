@@ -18,7 +18,7 @@
     try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && typeof saved.root === 'boolean') { state = saved; state.known = true; } } catch (e) { /* sem cache */ }
 
     var SOFT = { ensureTizenTube: 1, playTizenVideo: 1 };              // sem root: segue pelo caminho público
-    var KEEP = { probe: 1, mode: 1, adapter: 1 };                       // tratados à parte
+    var KEEP = { probe: 1, mode: 1, adapter: 1, trace: 1, setBackend: 1 };                       // tratados à parte
     var MSG = 'Indisponível sem acesso administrativo ao Vetro. O launcher segue com o conteúdo salvo.';
 
     function noRoot() { var e = new Error(MSG); e.code = 'no-root'; return e; }
@@ -31,7 +31,8 @@
             x.timeout = 2500;
             x.onload = function () {
                 if (done) return; done = true;
-                if (x.status === 401) return ok({ http: true, root: false });
+                if (x.status === 401 || x.status === 403) return ok({ http: true, root: false, pairing: true });
+                if (x.status !== 200) return no(new Error('status'));
                 try { var j = JSON.parse(x.responseText || '{}'); ok({ http: true, root: j.connected === true }); }
                 catch (e) { ok({ http: true, root: false }); }
             };
@@ -48,7 +49,7 @@
             return ask(HOSTS[i++]).catch(next);
         }
         checking = next().then(function (r) {
-            state = { known: true, root: r.root, http: r.http, at: Date.now() };
+            state = { known: true, root: r.root, http: r.http, pairing: !!r.pairing, at: Date.now() };
             try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* silencioso */ }
             checking = null;
             return state;
@@ -56,23 +57,33 @@
         return checking;
     }
 
-    Object.keys(V).forEach(function (name) {
-        var orig = V[name];
-        if (typeof orig !== 'function' || KEEP[name]) return;
-        V[name] = function () {
-            if (blocked()) return SOFT[name] ? Promise.resolve() : Promise.reject(noRoot());
-            return orig.apply(V, arguments);
+    function guarded(target, name) {
+        var original = target[name];
+        return function () {
+            var args = arguments;
+            function run() {
+                if (!state.root) return SOFT[name] ? Promise.resolve() : Promise.reject(noRoot());
+                return original.apply(target, args);
+            }
+            return state.known ? run() : check().then(run);
         };
+    }
+    Object.keys(V).forEach(function (name) {
+        if (typeof V[name] === 'function' && !KEEP[name]) V[name] = guarded(V, name);
     });
-    if (V.adapter && typeof V.adapter === 'object') {
-        Object.keys(V.adapter).forEach(function (name) {
-            var fn = V.adapter[name];
-            if (typeof fn !== 'function') return;
-            V.adapter[name] = function () { return blocked() ? Promise.reject(noRoot()) : fn.apply(V.adapter, arguments); };
+    if (V.adapter) {
+        // Descriptions and cached values are synchronous inputs to the settings UI.
+        ['read', 'act'].forEach(function (name) {
+            if (typeof V.adapter[name] === 'function') V.adapter[name] = guarded(V.adapter, name);
         });
     }
     var origProbe = V.probe, origMode = V.mode;
-    V.probe = function () { return check().then(function (s) { return s.root ? origProbe.apply(V, arguments) : 'no-root'; }); };
+    V.probe = function () {
+        var args = arguments;
+        var recent = state.known && Date.now() >= state.at && Date.now() - state.at < RECHECK;
+        var status = checking || (recent ? Promise.resolve(state) : check());
+        return status.then(function (s) { return s.root ? origProbe.apply(V, args) : 'no-root'; });
+    };
     V.mode = function () { return blocked() ? 'no-root' : origMode.apply(V, arguments); };
 
     window.KazeRoot = {
@@ -82,10 +93,11 @@
         summary: function () {
             if (!state.known) return 'Verificando…';
             if (state.root) return 'Conectado com acesso administrativo';
-            return state.http ? 'Vetro aberto, sem acesso administrativo' : 'Vetro fechado';
+            if (state.pairing) return 'Vetro requer autorização para consultar o estado';
+            return state.http ? 'Vetro aberto, sem acesso administrativo' : 'Vetro não respondeu';
         },
         unavailable: 'Sem acesso administrativo: fileiras do Nuvio e do Spotify, recomendações da TV, memória livre, ' +
-            'central de controle, backup na TV e fechar apps ficam com o último conteúdo salvo ou indisponíveis. ' +
+            'controles da TV, backup via Vetro e fechamento de apps ficam com o último conteúdo salvo ou indisponíveis. ' +
             'Abrir apps, TizenTube, vídeos, Aerial e o restante continuam normais.'
     };
     check();

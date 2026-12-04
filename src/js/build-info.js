@@ -1,1 +1,1 @@
-window.SETTLE_BUILD="2026-11-22 13:17 UTC";
+window.SETTLE_BUILD = "Kaze 1.7.0";

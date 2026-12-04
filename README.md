@@ -32,6 +32,14 @@ Kaze é um fork de [Settle](https://github.com/SherrySingh03/settle), que nasceu
 - **Paisagens que fazem parte da experiência.** Aerial integrado à inatividade do launcher, com prévia, acesso às configurações e retorno à seleção anterior.
 - **Controle da TV com Vetro.** Integração com o botão Home e os controles disponíveis na instalação do Vetro, incluindo volume, central de controle e informações de memória.
 
+## Usar o Kaze sem root
+
+Na Q60B, abra a central de controle dentro do Kaze para acessar as configurações do launcher. Enquanto o acesso administrativo estiver indisponível ou em verificação, a central abre a página **Kaze**. As opções de aparência, os docks e a organização das fileiras funcionam no próprio aplicativo. O botão Voltar fecha a central.
+
+- Em **Cores e tema**, ligue **Contorno de foco reforçado** para destacar a seleção do controle remoto nos docks, nas capas e nos menus.
+- Em **Aparência e desempenho**, use as setas para comparar opções na prévia. Selecione **Aplicar** para salvar ou **Cancelar** para voltar à configuração anterior.
+- Em **Backup da organização**, escolha **Salvar organização neste Kaze**. A cópia inclui os dois docks, as fileiras e a aparência. Ela fica nos dados do aplicativo e é apagada se esses dados forem limpos. A opção **Restaurar cópia deste Kaze** mostra a data da gravação. A exportação em arquivo via Vetro requer acesso administrativo.
+
 ## Seu catálogo, suas fileiras
 
 Uma boa Home deve mostrar o que você quer descobrir. No Kaze, as fontes do Nuvio podem ser o ponto de partida para montar essa seleção.
