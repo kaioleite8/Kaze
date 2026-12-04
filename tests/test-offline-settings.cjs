@@ -79,7 +79,10 @@ function load(name, context) {
     assert.throws(() => backup.restore(copy), /Quota/);
     assert.deepEqual(saved, beforeRestore);
     assert.equal(reloads, 0);
+    saved.set('kaze.dock.v2','[{"id":"New"}]');
+    assert.ok(backup.snapshot().values['kaze.dock.v2']);
     backup.restore(copy);
+    assert.equal(saved.has('kaze.dock.v2'), false);
     assert.equal(saved.get('settle.dock.v1'), '["Netflix"]');
     assert.equal(saved.get('settle.dock.secondary.v1'), '["Spotify"]');
     assert.equal(saved.get('personal-account'), '"private"');

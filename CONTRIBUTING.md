@@ -6,7 +6,7 @@ There are no npm dependencies for building the web application.
 
 Use plain ES5-compatible JavaScript and keep modules independent. Preserve the
 Settle app ID and existing local-storage keys until an explicit migration exists.
-Keep both docks unchanged when working on content rows. Scroll panels internally;
+Keep dock navigation independent of the content rows. Scroll panels internally;
 never call scrollIntoView on content inside the clipped TV stage.
 
 Vetro commands belong in src/js/vetro.js. The Nuvio catalog bridge is read-only;

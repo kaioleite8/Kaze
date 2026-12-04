@@ -1,0 +1,128 @@
+/* The fixed 1920px Tizen stage scales as a whole. Keep the track inside its viewport. */
+#dock {
+  display: block;
+  left: 96px;
+  width: 1728px;
+  top: 444px;
+  height: 194px;
+  padding: 15px 12px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(28, 27, 39, .72);
+}
+.dock-track {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  transition: transform var(--experience-motion, 0ms) ease-out;
+}
+#dock .dcell {
+  flex: 0 0 var(--dock-cell-width, 192px);
+  width: var(--dock-cell-width, 192px);
+  height: 156px;
+}
+#dock .tile {
+  width: 100%;
+  height: 116px;
+  border-radius: 12px;
+}
+#dock .dcell.on > .tile { transform: scale(1.035); }
+#dock .dcell::after {
+  content: attr(aria-label);
+  display: block;
+  margin-top: 10px;
+  color: var(--t1);
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#dock .dcell.on::after { color: var(--nimbo-accent, #b69cff); }
+#stage.m-dock[data-home-layout=panorama] .home-movies-row,
+#stage.m-rest[data-home-layout=panorama] .home-movies-row { top: 700px !important; }
+#stage[data-home-layout=catalog] #dock { top: 256px; height: 166px; }
+#stage[data-home-layout=catalog] #dock .tile { height: 92px; }
+#stage[data-home-layout=catalog].m-dock .home-movies-row,
+#stage[data-home-layout=catalog].m-rest .home-movies-row { top: 452px !important; }
+#stage[data-home-layout=catalog] .app-shelf,
+#stage[data-home-layout=apps] .app-shelf { display: none; }
+#stage[data-home-layout=catalog] #hint { top: 198px; right: 96px; left: auto; }
+#stage[data-home-layout=apps] #dock { top: 530px; }
+#stage[data-home-layout=apps] #hint { top: 440px; }
+#stage[data-home-layout=apps].m-dock #col .rrow,
+#stage[data-home-layout=apps].m-rest #col .rrow { display: none !important; }
+#stage[data-home-layout=apps] #appinfo,
+#stage[data-home-layout=catalog] #appinfo { display: none; }
+#stage.app-shelf-visible:not([data-home-layout=panorama]) #hint { visibility: visible; }
+
+/* Opaque UI surfaces preserve the chosen accent, panel colour and app artwork. */
+#stage[data-surface=solid] #dock,
+#stage[data-surface=solid] .ccp,
+#stage[data-surface=solid] .luar-panel,
+#stage[data-surface=solid] .experience-panel,
+#stage[data-surface=solid] .row-manager {
+  background: var(--nimbo-surface, #171426);
+  background-image: none;
+  border: 2px solid #464351;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#stage[data-surface=solid] .cc-bd,
+#stage[data-surface=solid] #sr-bg { display: none; }
+#stage[data-surface=solid] #apps,
+#stage[data-surface=solid] #sr-panel,
+#stage[data-surface=solid] #sw,
+#stage[data-surface=solid] #sources,
+#stage[data-surface=solid] #sheet,
+#stage[data-surface=solid] #ask,
+#stage[data-surface=solid] #dt,
+#stage[data-surface=solid] #rate { background: var(--nimbo-surface, #171426); }
+#stage[data-surface=solid] .cct,
+#stage[data-surface=solid] .cc-row,
+#stage[data-surface=solid] .app-category,
+#stage[data-surface=solid] .btn:not(.pri) { background: #282832; }
+#stage[data-surface=solid] .app-category.selected,
+#stage[data-surface=solid] .cct.on,
+#stage[data-surface=solid] .cc-row.on { background: #383647; }
+#stage[data-surface=solid] #dock .tile { box-shadow: none; border-radius: 9px; }
+#stage[data-surface=solid] .dock-action .tile { background: #30323d; }
+#stage[data-surface=solid] #dock .tile::after { display: none; }
+#stage[data-surface=glass] #dock {
+  border: 2px solid rgba(255,255,255,.22);
+  background: rgba(24,24,34,.62);
+  box-shadow: 0 12px 32px rgba(0,0,0,.26);
+}
+.appearance-panel .experience-option { min-height: 57px; margin-bottom: 8px; }
+.preview-dock {
+  position: absolute; left: 20px; right: 20px; top: 150px;
+  display: flex; gap: 6px; padding: 7px; border-radius: 5px; background: #302e3d;
+}
+.preview-dock i { flex: 1; height: 24px; background: #767387; border-radius: 3px; }
+.preview-dock i:first-child { background: var(--nimbo-accent, #b69cff); }
+.experience-preview[data-surface=glass] .preview-dock { background: rgba(100,97,115,.42); border: 1px solid #ffffff55; }
+.experience-preview[data-layout=catalog] .preview-dock { top: 91px; }
+.experience-preview[data-layout=catalog] .preview-film { top: 145px; }
+.experience-preview[data-layout=apps] .preview-dock { top: 190px; }
+.experience-preview[data-layout=apps] .preview-film,
+.experience-preview[data-layout=apps] .preview-cards { display: none; }
+
+#home-actions {
+  right: 96px; top: 48px; z-index: 3; display: flex; align-items: center; gap: 16px;
+}
+#home-actions button {
+  height: 72px; padding: 0 28px; border-radius: 36px;
+  border: 2px solid rgba(255,255,255,.22); color: var(--t1);
+  background: rgba(24,24,34,.7); font-size: 26px; font-weight: 600;
+}
+#home-actions button.on { outline: 4px solid var(--nimbo-accent,#b69cff); outline-offset: 4px; }
+#stage[data-surface=solid] #home-actions button {
+  background: var(--nimbo-surface,#171426); border-color: #464351; border-radius: 12px;
+}
+.m-full #home-actions, .m-apps #home-actions, .cc-open #home-actions,
+.dt-open #home-actions, .luar-open #home-actions { visibility: hidden; }
+#s-list { max-height: 770px; overflow-y: auto; }
+#s-list .srow { flex-shrink: 0; }
+
+#home-actions[hidden] { display: none; }

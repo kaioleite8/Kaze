@@ -321,3 +321,9 @@ body,input,button{font-family:Outfit,Arial,sans-serif}
     outline-offset: -5px;
     box-shadow: 0 0 0 3px #121212;
 }
+
+#apps.browsing-categories .acell.on > .tile {
+  outline: none;
+  box-shadow: none;
+  transform: none;
+}

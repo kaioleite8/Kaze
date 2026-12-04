@@ -25,7 +25,7 @@ Kaze é um fork de [Settle](https://github.com/SherrySingh03/settle), que nasceu
 
 ## O que faz o Kaze diferente
 
-- **Uma Home organizada em dois docks.** Mantenha seus aplicativos principais em destaque e os atalhos secundários em um espaço separado. Reorganize os apps pelo controle e acesse a lista completa quando precisar.
+- **Um dock contínuo.** Percorra os favoritos e os demais apps visíveis com ← e →. A atualização aproveita os dois docks da versão anterior e reúne os apps repetidos na primeira posição em que aparecem.
 - **Um menu lateral para suas fileiras.** Vá direto ao conteúdo desejado, mova listas e personalize cada uma sem percorrer toda a tela inicial.
 - **Catálogos do Nuvio na Home.** Explore as fontes compatíveis do perfil ativo, confira uma prévia e transforme as listas que você escolher em fileiras.
 - **Aparência que acompanha suas escolhas.** Roxo como ponto de partida, paleta de cores e cor personalizada, fundos ajustáveis e cores próprias dos serviços.
@@ -34,11 +34,17 @@ Kaze é um fork de [Settle](https://github.com/SherrySingh03/settle), que nasceu
 
 ## Usar o Kaze sem root
 
-Na Q60B, abra a central de controle dentro do Kaze para acessar as configurações do launcher. Enquanto o acesso administrativo estiver indisponível ou em verificação, a central abre a página **Kaze**. As opções de aparência, os docks e a organização das fileiras funcionam no próprio aplicativo. O botão Voltar fecha a central.
+Na Q60B, abra a central de controle dentro do Kaze para acessar as configurações do launcher. Enquanto o acesso administrativo estiver indisponível ou em verificação, a central abre a página **Kaze**. As opções de aparência, o dock e a organização das fileiras funcionam no próprio aplicativo. O botão Voltar fecha a central.
 
-- Em **Cores e tema**, ligue **Contorno de foco reforçado** para destacar a seleção do controle remoto nos docks, nas capas e nos menus.
+- Em **Cores e tema**, ligue **Contorno de foco reforçado** para destacar a seleção do controle remoto no dock, nas capas e nos menus.
 - Em **Aparência e desempenho**, use as setas para comparar opções na prévia. Selecione **Aplicar** para salvar ou **Cancelar** para voltar à configuração anterior.
-- Em **Backup da organização**, escolha **Salvar organização neste Kaze**. A cópia inclui os dois docks, as fileiras e a aparência. Ela fica nos dados do aplicativo e é apagada se esses dados forem limpos. A opção **Restaurar cópia deste Kaze** mostra a data da gravação. A exportação em arquivo via Vetro requer acesso administrativo.
+- Em **Backup da organização**, escolha **Salvar organização neste Kaze**. A cópia inclui a ordem dos fixados, as fileiras e a aparência. Ela fica nos dados do aplicativo e é apagada se esses dados forem limpos. A opção **Restaurar cópia deste Kaze** mostra a data da gravação. A exportação em arquivo via Vetro requer acesso administrativo.
+
+## Organizar a tela inicial
+
+No dock, selecione **Personalizar** para abrir **Aparência e desempenho**. A partir do primeiro app, ← leva diretamente a Personalizar. Escolha a tela inicial e compare a prévia. **Panorama** destaca o aplicativo em foco acima do dock. **Catálogo** mostra dez atalhos por vez e traz a primeira fileira de conteúdo para mais perto do topo. **Só apps** centraliza o dock e deixa as fileiras acessíveis com ↓. A opção **Superfícies** alterna entre **Sólidas** (padrão) e **Vidro**. Selecione **Aplicar** para salvar. Voltar cancela a prévia.
+
+Os fixados vêm primeiro. Em seguida aparecem os demais aplicativos da biblioteca, uma vez cada, e, ao final, **Personalizar**. Segure **OK** em um fixado, mova com ← ou → e confirme com OK. Segure **OK** sobre outro app para fixá-lo. Em **Todos os apps**, o menu de cada app permite desafixar. O filtro **Recentes** usa o histórico local de abertura. Para chegar à biblioteca a partir de qualquer posição do dock, pressione **↑ e OK**. Para abrir **Fontes** e escolher uma entrada da TV, pressione **↑, → e OK**.
 
 ## Seu catálogo, suas fileiras
 
@@ -66,7 +72,7 @@ Ao trocar de perfil ou alterar as fontes no Nuvio, use **Sincronizar fontes do N
 - **Cores por serviço:** destaque próprio para cada origem, com opção de seguir a cor geral do tema.
 - **Perfis de aparência:** Compacto, Cinema e Leve, além de combinações salvas.
 - **Desfazer:** recupere alterações recentes na organização e na aparência.
-- **Backup de organização:** exporte e restaure docks, fileiras e preferências visuais. Credenciais e conexões de conta não fazem parte desse backup.
+- **Backup de organização:** exporte e restaure o dock, as fileiras e preferências visuais. Credenciais e conexões de conta não fazem parte desse backup.
 
 Os nomes internos de armazenamento foram mantidos para aproveitar as preferências existentes da instalação compatível.
 

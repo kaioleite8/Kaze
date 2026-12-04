@@ -107,7 +107,7 @@
  function confirmRestore(data) {
      menu('Restaurar esta organização?', [
          {label:'Cancelar',run:backup},
-         {label:'Restaurar e reabrir o Kaze',value:'Aplica docks, fileiras e aparência',run:function () {
+         {label:'Restaurar e reabrir o Kaze',value:'Aplica o dock, as fileiras e a aparência',run:function () {
              try { LuarBackup.restore(data); }
              catch (error) { toast('Não foi possível restaurar esta organização.'); }
          }}
