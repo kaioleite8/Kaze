@@ -336,7 +336,7 @@
                 // More like this: TMDB's recommendations for the film, minus anything watched or dismissed here
                 like: ((d.recommendations && d.recommendations.results) || []).filter(function (m) {
                     return m.poster_path && !m.adult && (tv ? dismissed().concat(watchedLocal()).indexOf('tv:' + m.id) < 0 : watchedLocal().indexOf(m.id) < 0 && dismissed().indexOf(m.id) < 0);
-                }).slice(0, 8).map(function (m) { return { tmdb: m.id, type: tv ? 'tv' : 'movie', title: m.title || m.name || m.original_title || m.original_name, art: IMG + m.poster_path }; })
+                }).slice(0, 8).map(function (m) { return { tmdb: m.id, type: tv ? 'tv' : 'movie', title: m.title || m.name || m.original_title || m.original_name, bd: m.backdrop_path || '', art: IMG + m.poster_path }; })
             };
             more[mk] = x; moreIds.push(mk);
             if (moreIds.length > 20) delete more[moreIds.shift()];
@@ -403,7 +403,7 @@
     // Films and shows matching a search (TMDB search/multi), as picks for the details popup; people and anything without
     // a poster are left out.
     function pickOf(m, type) {
-        return { tmdb: m.id, type: type || m.media_type, title: m.title || m.name, art: IMG + m.poster_path, year: (m.release_date || m.first_air_date || '').slice(0, 4) };
+        return { tmdb: m.id, type: type || m.media_type, title: m.title || m.name, bd: m.backdrop_path || '', art: IMG + m.poster_path, year: (m.release_date || m.first_air_date || '').slice(0, 4) };
     }
     // Titles that start with what you typed come first, then titles that contain it, then the rest (TMDB also matches
     // overviews and people), each group by popularity. Little-known titles without the words in their name are dropped.

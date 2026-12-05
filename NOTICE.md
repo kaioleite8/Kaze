@@ -18,3 +18,5 @@ credit is shown on screen), OMDb (IMDb ratings) and Open-Meteo (weather).
 Kaze maintains the original Settle and Arn0 notices. Outfit is distributed under SIL OFL 1.1. Aerial remains a separate application; integrations/aerial/return.js supplies only the launcher return adapter.
 
 The bundled wallpaper “Volna” by Nikita Babin is from [KDE Plasma Workspace Wallpapers](https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Volna). Kaze resized it to 1920 × 1080 and compressed it as JPEG. This image is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution and the license also accompany the packaged image.
+
+Roboto by the Roboto project authors is bundled in regular, medium and bold. The fonts were converted to WOFF2. See src/fonts/LICENSE-Roboto.txt for the Apache 2.0 license.

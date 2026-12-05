@@ -38,7 +38,7 @@ for (const length of [0, 1, 3, 20]) {
     for (let i=0; i<length+4; i++) index=dock.step(index,-1,length);
     assert.equal(index,0);
 }
-for (const count of [8,10]) {
+for (const count of [6,8,10]) {
     for (const total of [3,8,18,64]) {
         let first = 0;
         for (const index of [...Array(total).keys(), ...Array.from({length:total}, (_,n) => total-1-n)]) {

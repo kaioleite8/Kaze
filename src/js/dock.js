@@ -44,5 +44,46 @@
         return Math.max(0, Math.min(index + delta, total - 1));
     }
 
-    window.KazeDock = {read:read, save:save, firstVisible:firstVisible, step:step};
+    // Some TV icons have a black or transparent frame. Use the coloured pixels inside it.
+    var brandColors = [
+        [/nuvio/i,'#43D9ED'], [/tizentube/i,'#39CED9'], [/youtube|netflix/i,'#FF595D'],
+        [/spotify|xbox/i,'#57D58A'], [/prime.?video/i,'#54C8FF'], [/twitch|stremio/i,'#B79AFF'],
+        [/crunchyroll|fire.?tv|plex/i,'#FFA04C'], [/kick/i,'#79E94C'], [/globoplay/i,'#FF705F'],
+        [/disney/i,'#77B7FE'], [/apple.?music/i,'#FF768B']
+    ];
+    var sampledColors = Object.create(null);
+    function iconColor(image) {
+        var canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 12;
+        var context = canvas.getContext('2d');
+        context.drawImage(image,0,0,12,12);
+        var data = context.getImageData(0,0,12,12).data;
+        var bins = Object.create(null), best = null;
+        for (var n=0; n<data.length; n+=4) {
+            var r=data[n], g=data[n+1], b=data[n+2];
+            var high=Math.max(r,g,b), chroma=high-Math.min(r,g,b);
+            if (data[n+3]<160 || high<48 || chroma<28) continue;
+            var key=(r>>5)+','+(g>>5)+','+(b>>5);
+            var bin=bins[key] || (bins[key]={r:0,g:0,b:0,count:0,weight:0});
+            bin.r+=r; bin.g+=g; bin.b+=b; bin.count++; bin.weight+=chroma;
+            if (!best || bin.weight>best.weight) best=bin;
+        }
+        if (!best) return '';
+        return 'rgb('+[best.r,best.g,best.b].map(function(sum){
+            return Math.round(46 + .82*sum/best.count);
+        }).join(',')+')';
+    }
+    function tint(tile, app, image) {
+        var name=[app.brand,app.label,app.id].join(' ');
+        var known=brandColors.find(function(entry){return entry[0].test(name);});
+        var key=app.id+'|'+(app.icon||'');
+        var color=known && known[1] || sampledColors[key];
+        if (!color && image) {
+            try { color=iconColor(image); } catch (ignored) {}
+            color=sampledColors[key]=color||'#E3E5E6';
+        }
+        tile.style.setProperty('--app-focus',color||'#E3E5E6');
+    }
+
+    window.KazeDock = {read:read, save:save, firstVisible:firstVisible, step:step, tint:tint};
 })();
