@@ -1,1 +1,1 @@
-window.SETTLE_BUILD = "Kaze 1.9.0";
+window.SETTLE_BUILD = "Kaze 2.0.0";

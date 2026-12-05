@@ -1,0 +1,4 @@
+Volna by Nikita Babin, KDE Plasma Workspace Wallpapers
+https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Volna
+Kaze resized and JPEG-compressed this image. The resulting image is also licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/

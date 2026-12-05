@@ -30,6 +30,14 @@ dock.save([app('D'), app('B')]);
 assert.deepEqual(ids(dock.read(primary,secondary,installed,true).apps), ['D','B','A','C','E']);
 dock.save([]);
 assert.deepEqual(ids(dock.read(primary,secondary,installed,true).pins), []);
+// Separate taps and continued key repeats must both stop at each boundary.
+for (const length of [0, 1, 3, 20]) {
+    let index = 0;
+    for (let i=0; i<length+4; i++) index=dock.step(index,1,length);
+    assert.equal(index,Math.max(0,length-1));
+    for (let i=0; i<length+4; i++) index=dock.step(index,-1,length);
+    assert.equal(index,0);
+}
 for (const count of [8,10]) {
     for (const total of [3,8,18,64]) {
         let first = 0;

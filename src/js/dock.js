@@ -40,5 +40,9 @@
         return Math.max(0, Math.min(max, Math.max(focus - count + 1, Math.min(first, focus))));
     }
 
-    window.KazeDock = {read:read, save:save, firstVisible:firstVisible};
+    function step(index, delta, total) {
+        return Math.max(0, Math.min(index + delta, total - 1));
+    }
+
+    window.KazeDock = {read:read, save:save, firstVisible:firstVisible, step:step};
 })();

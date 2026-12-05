@@ -11,7 +11,8 @@
 </head>
 <body>
 <div id="stage" class="m-rest" data-home-layout="panorama" data-surface="solid">
-  <img id="wall" src="img/wall.svg" alt="" width="1920" height="1080">
+  <img id="wall" src="img/volna.jpg" alt="" width="1920" height="1080">
+  <div id="home-shade" aria-hidden="true"></div>
   <div id="bd"><img class="bi bi0" alt=""><img class="bi bi1" alt=""><canvas id="bs" width="64" height="36"></canvas></div>
   <div id="bdload"><div class="bucket"><span class="k k1"></span><span class="k k2"></span><span class="k k3"></span><svg width="132" height="132" viewBox="0 0 120 120" aria-hidden="true"><g fill="#F4EBD0"><circle cx="40" cy="42" r="12"/><circle cx="59" cy="33" r="14"/><circle cx="78" cy="42" r="12"/><circle cx="50" cy="49" r="11"/><circle cx="69" cy="49" r="11"/></g><path d="M24 52 H96 L86 114 H34 Z" fill="#EDE6D8"/><path d="M42 52 H54 L52 114 H40 Z M66 52 H78 L80 114 H68 Z" fill="#FFB23F"/><rect x="20" y="48" width="80" height="9" rx="4.5" fill="#FFB23F"/><circle cx="52" cy="78" r="3.6" fill="#1C1406"/><circle cx="68" cy="78" r="3.6" fill="#1C1406"/><path d="M53 88 Q60 95 67 88" fill="none" stroke="#1C1406" stroke-width="3" stroke-linecap="round"/></svg></div><div class="bl-text"></div></div>
 
@@ -39,6 +40,8 @@
   <nav id="home-actions" aria-label="Acessos da tela inicial">
     <button id="dock-library" type="button">Todos os apps</button>
     <button id="dock-sources" type="button">Fontes</button>
+    <button id="dock-appearance" type="button">Personalizar</button>
+    <button id="dock-samsung" type="button">Home Samsung</button>
   </nav>
 
   <div id="hero">
@@ -57,7 +60,8 @@
   </div>
 
   <div id="col">
-    <div id="dock"></div>
+    <div id="dock-heading"><h2 id="dock-title">Aplicativos</h2><span id="dock-position"></span></div>
+    <div id="dock" role="group" aria-labelledby="dock-title"></div>
     <div id="rail4" class="rrow">
       <div id="rlabel4"><span class="sq"></span><span>A seguir</span></div>
       <div id="rtrack4"></div>
