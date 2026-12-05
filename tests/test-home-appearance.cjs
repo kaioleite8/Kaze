@@ -85,6 +85,14 @@ pixels = [180,180,180,255];
 assert.equal(color('monochrome',{}),'#E3E5E6');
 assert.equal(ctx.NimboTheme.preferences().surface,'#191C1F');
 assert.equal(ctx.NimboTheme.preferences().accent,'#83B8FF');
+const writeSetting=ctx.localStorage.setItem;
+ctx.localStorage.setItem=()=>{throw Error('quota');};
+assert.throws(()=>ctx.NimboTheme.update({accent:'#FF97BC'}),/quota/);
+assert.equal(ctx.NimboTheme.preferences().accent,'#83B8FF');
+ctx.localStorage.setItem=writeSetting;
+ctx.NimboTheme.update({accent:'#FF97BC'});
+ctx.NimboTheme.load();
+assert.equal(ctx.NimboTheme.preferences().accent,'#FF97BC');
 
 function thumbnail(id,width,height) {
     ctx.Image = class {

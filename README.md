@@ -28,7 +28,7 @@ Kaze é um fork de [Settle](https://github.com/SherrySingh03/settle), que nasceu
 - **Um dock contínuo.** Percorra os favoritos e os demais apps visíveis com ← e →. A atualização aproveita os dois docks da versão anterior e reúne os apps repetidos na primeira posição em que aparecem.
 - **Um menu lateral para suas fileiras.** Vá direto ao conteúdo desejado, mova listas e personalize cada uma sem percorrer toda a tela inicial.
 - **Catálogos do Nuvio na Home.** Explore as fontes compatíveis do perfil ativo, confira uma prévia e transforme as listas que você escolher em fileiras.
-- **Aparência que acompanha suas escolhas.** A cor escolhida aparece nos títulos e ícones. Os menus usam grafite, e o contorno do app em foco acompanha a marca.
+- **Aparência que acompanha suas escolhas.** A cor escolhida aparece nos títulos e ícones das configurações. Na inicial os títulos são claros e os dois pontos do relógio são roxos. Os menus usam grafite, e o contorno do app em foco acompanha a marca.
 - **Paisagens que fazem parte da experiência.** Aerial integrado à inatividade do launcher, com prévia, acesso às configurações e retorno à seleção anterior.
 - **Controle da TV com Vetro.** Integração com o botão Home e os controles disponíveis na instalação do Vetro, incluindo volume, central de controle e informações de memória.
 
@@ -42,7 +42,7 @@ Na Q60B, **Todos os apps**, **Fontes**, **Personalizar** e **Home Samsung** fica
 
 ## Organizar a tela inicial
 
-No dock, pressione **↑**, avance duas vezes com **→** e abra **Personalizar** para ajustar **Aparência e desempenho**. Escolha **Layout** e compare a prévia. **Panorama** mostra seis cartões grandes por vez. As capas nas fileiras são horizontais (16:9), com preferência pela arte panorâmica quando disponível. **Catálogo** mostra dez atalhos por vez e traz a primeira fileira de conteúdo para mais perto do topo. **Só apps** centraliza o dock e deixa as fileiras acessíveis com ↓. A opção **Superfícies** alterna entre **Sólidas** (padrão) e **Vidro**. Selecione **Aplicar** para salvar. Voltar cancela a prévia.
+No dock, pressione **↑**, avance duas vezes com **→** e abra **Personalizar** para ajustar **Aparência e desempenho**. Escolha **Layout** e compare a prévia. **Panorama** mostra cinco cartões grandes por vez, com 40 px entre eles na tela-base de 1080p. As capas nas fileiras são horizontais (16:9), com preferência pela arte panorâmica quando disponível. **Catálogo** mostra dez atalhos por vez e traz a primeira fileira de conteúdo para mais perto do topo. **Só apps** centraliza o dock e deixa as fileiras acessíveis com ↓. Em **Menus → Cor de destaque**, use ← ou → para experimentar as sete cores. A cor personalizada já salva também aparece na lista. **Superfícies** alterna entre **Sólidas** (padrão) e **Vidro**. Selecione **Aplicar** para salvar. Voltar cancela a prévia.
 
 Os fixados vêm primeiro. Em seguida aparecem os demais aplicativos da biblioteca, uma vez cada. Segure **OK** em um fixado, mova com ← ou → e confirme com OK. Segure **OK** sobre outro app para fixá-lo. Em **Todos os apps**, o menu de cada app permite desafixar. O filtro **Recentes** usa o histórico local de abertura. Para chegar à biblioteca a partir de qualquer posição do dock, pressione **↑ e OK**. Para abrir **Fontes** e escolher uma entrada da TV, pressione **↑, → e OK**.
 

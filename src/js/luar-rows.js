@@ -6,7 +6,7 @@
  if(!state.rows||typeof state.rows!=='object'||Array.isArray(state.rows))state.rows={};if(!Array.isArray(state.custom))state.custom=[];state.custom=state.custom.slice(0,20);
  function clone(value){return JSON.parse(JSON.stringify(value));}function save(){localStorage.setItem(KEY,JSON.stringify(state));}function rowKey(row){return row.key||HomeEnhancements.rowKey(row);}
  function config(key){return state.rows[key]||{};}function canonical(row){return row.sourceTitle||row.title;}
- function defaults(key,row){var kind=row&&row.kind;return{name:canonical(row||{title:key}),icon:kind==='spotify'?'music':kind==='youtube'?'video':/anime/.test(key)?'anime':/series/.test(key)?'series':'movie',size:'auto',gap:32,titles:true,score:true,year:true,rank:true,sort:'original',background:'auto',cinema:'auto',color:'theme'};}
+ function defaults(key,row){var kind=row&&row.kind;return{name:canonical(row||{title:key}),icon:kind==='spotify'?'music':kind==='youtube'?'video':/anime/.test(key)?'anime':/series/.test(key)?'series':'movie',size:'auto',gap:40,titles:true,score:true,year:true,rank:true,sort:'original',background:'auto',cinema:'auto',color:'theme'};}
  function entry(key){return all.filter(function(row){return rowKey(row)===key;})[0];}
  function settings(key){if(settingsCache[key])return settingsCache[key];var row=entry(key),result=defaults(key,row),value=config(key);Object.keys(result).forEach(function(k){if(value[k]!=null)result[k]=value[k];});settingsCache[key]=result;return result;}
  function layoutSnapshot(){return{rows:clone(state),interface:read('settle.interface.v1',{}),appearance:read('settle.experience.v1',{}),theme:read('nimbo.theme.v1',{})};}

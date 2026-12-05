@@ -19,4 +19,4 @@ Kaze maintains the original Settle and Arn0 notices. Outfit is distributed under
 
 The bundled wallpaper “Volna” by Nikita Babin is from [KDE Plasma Workspace Wallpapers](https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Volna). Kaze resized it to 1920 × 1080 and compressed it as JPEG. This image is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution and the license also accompany the packaged image.
 
-Roboto by the Roboto project authors is bundled in regular, medium and bold. The fonts were converted to WOFF2. See src/fonts/LICENSE-Roboto.txt for the Apache 2.0 license.
+DM Sans is copyright 2014 The DM Sans Project Authors. Kaze bundles its variable, regular and bold fonts in WOFF2. The SIL Open Font License 1.1 accompanies the files in src/fonts/OFL-DM-Sans.txt.
