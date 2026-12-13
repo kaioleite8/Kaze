@@ -290,9 +290,9 @@
 /* Keep the clock large while reducing the spaces inside HH:MM. */
 #stage .amb .clk, #stage .amb .clk64, #stage .amb .clk96, #stage .preview-clock {
   font-stretch: normal; font-kerning: normal; font-variant-numeric: proportional-nums;
-  letter-spacing: -.052em; white-space: nowrap;
+  letter-spacing: .04em; white-space: nowrap;
 }
-#stage .amb i, #stage .preview-clock i { margin: 0 -.024em; }
+#stage .amb i, #stage .preview-clock i { margin: 0 .01em; }
 #stage.m-dock[data-home-layout=catalog] #amb-act {
   display: flex; align-items: center; gap: 32px;
 }
