@@ -38,7 +38,10 @@
   left: 96px; top: var(--app-heading-y); width: 1728px;
   display: flex; align-items: baseline; justify-content: space-between;
 }
-#dock-heading h2 { margin: 0; font: 500 34px/42px "DM Sans", Arial, sans-serif; letter-spacing: -.02em; color: var(--nimbo-text,#f5f3f1); }
+#dock-title, .rrow > .rlab {
+  font: 500 34px/42px "DM Sans", Arial, sans-serif;
+  letter-spacing: -.02em;
+}
 #dock-position { font: 480 20px/28px "DM Sans", Arial, sans-serif; color: #dadee5; font-variant-numeric: tabular-nums; }
 #dock {
   display: block; left: 72px; width: 1776px; top: var(--app-track-y);
@@ -75,9 +78,6 @@
 #stage.catalog-mode[data-home-layout=catalog].m-rest #col .rrow.home-next-row {
   top: calc(var(--first-shelf-y) + var(--rail-step)) !important;
   display: block !important; visibility: visible !important; opacity: 1 !important;
-}
-.catalog-mode .rrow > :first-child:not(.pcell) {
-  font: 500 34px/42px "DM Sans", Arial, sans-serif; text-transform: none; letter-spacing: -.02em;
 }
 #stage.catalog-mode .rrow > :last-child:not(:first-child) { top: 74px; }
 .catalog-mode .pcell .tile { border-radius: 12px; }
@@ -282,7 +282,6 @@
 #sources #source-hint { left: 32px; bottom: 24px; font-size: 21px; }
 
 #stage .appearance-panel .experience-option strong { white-space: nowrap; }
-#stage .rlab { min-height: 42px; }
 #stage .luar-panel .luar-option-label { padding-right: 16px; }
 #stage .cc-head { margin-bottom: 24px; }
 #stage .cc-rows { gap: 10px; }
